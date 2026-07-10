@@ -3,9 +3,10 @@ const bcrypt = require("bcryptjs");
 
 const User = require("../models/userModel");
 const Otp = require("../models/otpModel");
+const generateEmailVerifyToken = require("../resources/generateEmailVerifyToken");
 
 const smsService = require("../services/smsService");
-const { sendWelcomeEmail } = require("../services/mailService");
+const { sendWelcomeEmail, sendEmailVerificationLink } = require("../services/mailService");
 
 const sendOtp = asyncHandler(async (req, res) => {
   const { phone } = req.body;
@@ -128,6 +129,20 @@ const verifyOtp = asyncHandler(async (req, res) => {
     user.email,
     user.fullName
   );
+
+  const emailVerifyToken =
+  generateEmailVerifyToken(
+    user._id
+  );
+
+const verificationLink =
+  `${process.env.BASE_URL}/api/auth/verify-email?token=${emailVerifyToken}`;
+
+await sendEmailVerificationLink(
+  user.email,
+  user.fullName,
+  verificationLink
+);
 
   res.status(200).json({
     success: true,

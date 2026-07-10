@@ -42,6 +42,34 @@ This is an automated email. Please do not reply to this email.
   });
 };
 
+const sendEmailVerificationLink = async (
+  email,
+  fullName,
+  verificationLink
+) => {
+  await transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to: email,
+    subject: "Verify Your RSA Email Address",
+    text: `
+Hi ${fullName},
+
+Please verify your email address by clicking the link below:
+
+${verificationLink}
+
+This link is valid for 24 hours.
+
+If you did not create an RSA account, please ignore this email.
+
+Best regards,
+
+The RSA Team
+`,
+  });
+};
+
+
 const sendOtpEmail = async (
   email,
   otp
@@ -65,5 +93,6 @@ RSA Team
 
 module.exports = {
   sendWelcomeEmail,
+  sendEmailVerificationLink,
   sendOtpEmail,
 };

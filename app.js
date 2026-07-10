@@ -8,6 +8,7 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const otpRoutes = require("./routes/otpRoutes");
 const passwordRoutes = require("./routes/passwordRoutes");
+const emailRoutes = require("./routes/emailRoutes");
 
 const apiKeyMiddleware = require("./middleware/apiKeyMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
@@ -27,6 +28,7 @@ app.use(apiKeyMiddleware);
 app.use("/api/auth", authRoutes);
 app.use("/api/otp", otpRoutes);
 app.use("/api/password",passwordRoutes);
+app.use("/api/email",emailRoutes);
 
 // Error Handler (must be last)
 app.use(errorMiddleware);
