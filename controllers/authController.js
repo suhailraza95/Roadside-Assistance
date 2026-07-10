@@ -250,6 +250,7 @@ console.log("isPhoneVerified:", user.isPhoneVerified);
       email: user.email,
       phone: user.phone,
       role: user.role,
+       isVerified: user.isVerified,
       isUserDetailCompleted: user.isUserDetailCompleted,
       isEmailVerified: user.isEmailVerified,
     },
