@@ -9,6 +9,7 @@ const authRoutes = require("./routes/authRoutes");
 const otpRoutes = require("./routes/otpRoutes");
 const passwordRoutes = require("./routes/passwordRoutes");
 const emailRoutes = require("./routes/emailRoutes");
+const userSetupRoutes = require("./routes/userSetupRoutes");
 
 const apiKeyMiddleware = require("./middleware/apiKeyMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
@@ -29,6 +30,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/otp", otpRoutes);
 app.use("/api/password",passwordRoutes);
 app.use("/api/email",emailRoutes);
+app.use("/api/user", apiKeyMiddleware, userSetupRoutes);
 
 // Error Handler (must be last)
 app.use(errorMiddleware);
