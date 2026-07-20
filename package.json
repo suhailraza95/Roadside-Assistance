@@ -7,7 +7,11 @@
   "type": "commonjs",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "APP_ENV=development nodemon app.js",
+    "stage": "APP_ENV=staging node app.js",
+    "prod": "APP_ENV=production node app.js",
+    "seed:policies" :"node seeders/policyPlanSeeder.js"
   },
   "dependencies": {
     "ajv": "^8.20.0",

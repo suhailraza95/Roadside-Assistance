@@ -8,12 +8,6 @@ const vehicleSchema = new mongoose.Schema(
       required: true,
     },
 
-    policyId: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "Policy",
-  required: true,
-},
-
     vehicleNumber: {
       type: String,
       required: true,
@@ -22,16 +16,23 @@ const vehicleSchema = new mongoose.Schema(
     },
 
     vehicleType: {
-      type: String,
-      enum: ["car", "bike", "scooter", "truck"],
-      required: true,
-    },
+  type: String,
+  enum: ["BIKE", "SCOOTY", "CAR", "SUV"],
+  required: true,
+  uppercase: true,
+},
 
     brand: String,
     model: String,
     fuelType: {
       type: String,
-      enum: ["petrol", "diesel", "cng", "electric"],
+      enum: [
+    "PETROL",
+    "DIESEL",
+    "CNG",
+    "ELECTRIC",
+    "HYBRID",
+  ],
     },
   },
   { timestamps: true }
