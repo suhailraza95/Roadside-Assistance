@@ -1,25 +1,60 @@
 const express = require("express");
 const router = express.Router();
 
-
 const validateDto = require("../middleware/validate-dto");
-
-const vehicleREQSchema = require("../schema/request-schema/vehicle-Schema");
-const policyREQSchema = require("../schema/request-schema/policy-Schema");
 const protect = require("../middleware/authMiddleware");
 
-const { addVehicle } = require("../controllers/vehicleController");
-const { linkPolicy } = require("../controllers/policyController");
+const vehicleREQSchema = require(
+  "../schema/request-schema/vehicle-Schema"
+);
+
+const purchasePolicyREQSchema = require(
+  "../schema/request-schema/purchasePolicy-Schema"
+);
+
+const {
+  addVehicle,
+  getMyVehicles,
+} = require("../controllers/vehicleController");
+
+const {
+  getPolicyOptions,
+  purchasePolicy,
+} = require("../controllers/policyController");
 
 
-router.post("/vehicle",
-    protect,
-    validateDto(vehicleREQSchema),
-     addVehicle);
+// Add vehicle
+router.post(
+  "/vehicle",
+  protect,
+  validateDto(vehicleREQSchema),
+  addVehicle
+);
 
-router.post("/policy",
-    protect,
-    validateDto(policyREQSchema),
-     linkPolicy);
+
+// Get all vehicles of logged-in user
+router.get(
+  "/vehicles",
+  protect,
+  getMyVehicles
+);
+
+
+// Show policy plans according to selected vehicle category
+router.get(
+  "/vehicle/:vehicleId/policy-options",
+  protect,
+  getPolicyOptions
+);
+
+
+// Buy policy and automatically link it to vehicle
+router.post(
+  "/policy/purchase",
+  protect,
+  validateDto(purchasePolicyREQSchema),
+  purchasePolicy
+);
+
 
 module.exports = router;

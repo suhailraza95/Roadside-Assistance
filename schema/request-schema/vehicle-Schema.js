@@ -1,27 +1,47 @@
-const ajvInstance = require("../../config/ajv-instance");
-
-const vehicleSchema = {
+const vehicleREQSchema = {
   type: "object",
-  properties: {
 
+  properties: {
     vehicleNumber: {
       type: "string",
+      minLength: 5,
+      maxLength: 20,
     },
+
     vehicleType: {
       type: "string",
-      enum: ["car", "bike", "scooter", "truck"],
+      enum: [
+        "BIKE",
+        "SCOOTY",
+        "CAR",
+        "SUV",
+      ],
     },
+
     brand: {
       type: "string",
+      minLength: 2,
+      maxLength: 50,
     },
+
     model: {
       type: "string",
+      minLength: 1,
+      maxLength: 50,
     },
+
     fuelType: {
       type: "string",
-      enum: ["petrol", "diesel", "cng", "electric"],
+      enum: [
+        "PETROL",
+        "DIESEL",
+        "CNG",
+        "ELECTRIC",
+        "HYBRID",
+      ],
     },
   },
+
   required: [
     "vehicleNumber",
     "vehicleType",
@@ -29,7 +49,8 @@ const vehicleSchema = {
     "model",
     "fuelType",
   ],
+
   additionalProperties: false,
 };
 
-module.exports = ajvInstance.compile(vehicleSchema);
+module.exports = vehicleREQSchema;
