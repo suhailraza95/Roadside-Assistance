@@ -10,6 +10,7 @@ const otpRoutes = require("./routes/otpRoutes");
 const passwordRoutes = require("./routes/passwordRoutes");
 const emailRoutes = require("./routes/emailRoutes");
 const userSetupRoutes = require("./routes/userSetupRoutes");
+const rescueTicketRoutes = require("./routes/rescueTicketRoutes");
 
 const apiKeyMiddleware = require("./middleware/apiKeyMiddleware");
 const errorMiddleware = require("./middleware/errorMiddleware");
@@ -26,11 +27,16 @@ app.use(express.json());
 // API Key Protection
 app.use(apiKeyMiddleware);
 
-app.use("/api/auth", authRoutes);
-app.use("/api/otp", otpRoutes);
-app.use("/api/password",passwordRoutes);
-app.use("/api/email",emailRoutes);
-app.use("/api/user", apiKeyMiddleware, userSetupRoutes);
+const API_BASE = "/api";
+
+app.use(`${API_BASE}/auth`, authRoutes);
+app.use(`${API_BASE}/otp`, otpRoutes);
+app.use(`${API_BASE}/password`, passwordRoutes);
+app.use(`${API_BASE}/email`, emailRoutes);
+
+app.use(`${API_BASE}/user`, apiKeyMiddleware);
+app.use(`${API_BASE}/user`, userSetupRoutes);
+app.use(`${API_BASE}/user/rescue`, rescueTicketRoutes);
 
 // Error Handler (must be last)
 app.use(errorMiddleware);
