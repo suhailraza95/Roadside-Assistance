@@ -10,6 +10,8 @@ const generateToken = require("../resources/generateToken");
 const generateRefreshToken = require("../resources/generateRefreshToken");
 const validator = require("validator");
 const smsService = require("../services/smsService");
+const errorHelper = require ("../resources/error-helper");
+const responseHandler = require ("../resources/response-handler");
 
 
 
@@ -41,8 +43,8 @@ if (
   marketingConsent === undefined ||
   aiProcessingConsent === undefined
 ) {
-  res.status(400);
-  throw new Error("All fields are mandatory");
+
+  errorHelper.badRequest("All fields are mandatory");
 }
 
 
@@ -50,8 +52,7 @@ if (
 const isValidEmail = validator.isEmail(email);
 
 if (!isValidEmail) {
-  res.status(400);
-  throw new Error("Please provide a valid email");
+  errorHelper.badRequest("Please provide a valid email");
 }
 
 
@@ -59,10 +60,7 @@ if (!isValidEmail) {
 const isStrongPassword = validator.isStrongPassword(password);
 
 if (!isStrongPassword) {
-  res.status(400);
-  throw new Error(
-    "Please provide a strong password"
-  );
+errorHelper.badRequest("Please provide a strong password");
 }
 
 if (
@@ -70,33 +68,21 @@ if (
   role !== "driver" &&
   role !== "admin"
 ) {
-  res.status(400);
-  throw new Error(
-    "Role must be customer, driver or admin"
-  );
+ errorHelper.badRequest("Role must be customer, driver or admin");
 }
 
 
 // REQUIRED CONSENTS
 if (!privacyPolicyConsent) {
-  res.status(400);
-  throw new Error(
-    "Privacy policy consent is required"
-  );
+ errorHelper.badRequest("Privacy policy consent is required");
 }
 
 if (!termsOfServiceConsent) {
-  res.status(400);
-  throw new Error(
-    "Terms of service consent is required"
-  );
+errorHelper.badRequest("Terms of service consent is required");
 }
 
 if (!aiProcessingConsent) {
-  res.status(400);
-  throw new Error(
-    "AI processing consent is required"
-  );
+  errorHelper.badRequest("AI processing consent is required");
 }
 
   const existingUser = await User.findOne({
@@ -109,8 +95,7 @@ if (!aiProcessingConsent) {
 
   // Allow re-registration if email exists but is not verified
   if (existingUser && existingUser.isEmailVerified) {
-    res.status(409);
-    throw new Error("User already exists");
+  errorHelper.conflict("User already exists");
   }
 
   if (existingUser && !existingUser.isEmailVerified) {
@@ -163,19 +148,19 @@ console.log("otp: ", otp);
   await smsService.sendOtp(user.phone, otp);
 
 
-  res.status(201).json({
-    success: true,
-    message:
-      "Account created successfully. Please verify your phone number.",
-    data: {
+   return ResponseHandler.sendSuccess(
+    res,
+    201,
+    "Account created successfully. Please verify your phone number.",
+    {
       id: user._id,
-     fullName: user.fullName,
-     email: user.email,
-     phone: user.phone,
-     role: user.role,
-     isVerified: user.isVerified,
-    },
-  });
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      isVerified: user.isVerified,
+    }
+  );
 });
 
 /**
@@ -266,10 +251,7 @@ const refreshAccessToken = asyncHandler(
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
-      res.status(401);
-      throw new Error(
-        "Refresh token required"
-      );
+      errorHelper.unauthorized("Refresh token required");
     }
 
     let decoded;
@@ -280,10 +262,7 @@ const refreshAccessToken = asyncHandler(
         process.env.JWT_REFRESH_SECRET
       );
     } catch (error) {
-      res.status(401);
-      throw new Error(
-        "Invalid or expired refresh token"
-      );
+    errorHelper.unauthorized("Invalid or expired refresh token");
     }
 
     const user = await User.findById(
@@ -291,18 +270,14 @@ const refreshAccessToken = asyncHandler(
     ).select("+refreshToken");
 
     if (!user || user.isDeleted) {
-      res.status(401);
-      throw new Error("User not found");
+      errorHelper.unauthorized("User not found");
     }
 
     if (
       user.refreshToken !==
       refreshToken
     ) {
-      res.status(401);
-      throw new Error(
-        "Invalid refresh token"
-      );
+      errorHelper.unauthorized("Invalid refresh token");
     }
 
     const accessToken =
@@ -324,10 +299,7 @@ const logout = asyncHandler(
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
-      res.status(400);
-      throw new Error(
-        "Refresh token required"
-      );
+      errorHelper.badRequest("Refresh token required");
     }
 
     const user =
@@ -340,11 +312,11 @@ const logout = asyncHandler(
       await user.save();
     }
 
-    res.status(200).json({
-      success: true,
-      message:
-        "Logged out successfully",
-    });
+    return ResponseHandler.sendSuccess(
+  res,
+  200,
+  "Logged out successfully"
+);
   }
 );
 
