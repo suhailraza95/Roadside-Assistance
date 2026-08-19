@@ -1,303 +1,82 @@
-Roadside Assistance (RSA) — User Service
-
-The User Service is the customer-facing backend service of the Roadside Assistance (RSA) platform.
-
-It handles user authentication, phone and email verification, vehicle management, roadside assistance policy management, and rescue ticket creation.
-
-The service is built using Node.js, Express.js, and MongoDB, and communicates with other RSA microservices through REST APIs.
-
-Features
-
-Authentication & User Management
-
-User registration
-
-Password hashing using bcrypt
-
-JWT-based authentication
-
-Access token and refresh token support
-
-Phone OTP verification
-
-Email verification
-
-Login and logout
-
-Refresh token endpoint
-
-Soft-delete support through isDeleted
-
-User verification checks before protected operations
-
-OTP Verification
-
-OTP records support multiple purposes:
-
-PHONE_VERIFICATION
-
-EMAIL_VERIFICATION
-
-LOGIN
-
-PASSWORD_RESET
-
-Security features include:
-
-OTP hashing before storing in MongoDB
-
-OTP expiry
-
-Attempt tracking
-
-isUsed validation
-
-MongoDB TTL index for automatic OTP cleanup
-
-Vehicle Management
-
-Users can register vehicles with information such as:
-
-Vehicle number
-
-Vehicle type
-
-Brand
-
-Model
-
-Fuel type
-
-Supported vehicle types include:
-
-CAR
-
-BIKE
-
-Policy Management
-
-The service supports roadside assistance policy plans.
-
-Users can:
-
-View available policy plans
-
-View plans based on vehicle type
-
-Check whether a vehicle already has a policy
-
-Purchase a policy
-
-Store policy start and expiry dates
-
-Track policy status
-
-Policy plans include information such as:
-
-Provider name
-
-Plan name
-
-Price
-
-Coverage amount
-
-Duration
-
-Features
-
-Vehicle type
-
-Rescue Ticket Management
-
-Authenticated users can create roadside assistance requests.
-
-A rescue ticket stores:
-
-Unique ticket ID
-
-User ID
-
-Vehicle ID
-
-Problem description
-
-Latitude
-
-Longitude
-
-Location text
-
-Ticket status
-
-Assigned employee details
-
-Ticket lifecycle:
-
-CREATED
-   ↓
-ASSIGNED
-   ↓
-IN_PROGRESS
-   ↓
-COMPLETED
-
-Users can also view their previously created rescue tickets.
-
-Map Integration
-
-The service supports location-based rescue requests using:
-
-Latitude
-
-Longitude
-
-Location text
-
-Geoapify static map integration
-
-SMS & Email Integrations
-
-The service integrates with external communication providers for:
-
-Phone OTP delivery
-
-Rescue-related notifications
-
-Welcome emails
-
-Email verification
-
-SMS integration includes handling for cases where messages cannot be delivered because of DND restrictions.
-
-Tech Stack
-
-Technology
-
-Purpose
-
-Node.js
-
-JavaScript runtime
-
-Express.js
-
-REST API framework
-
-MongoDB Atlas
-
-Cloud database
-
-Mongoose
-
-MongoDB ODM
-
-JWT
-
-Authentication
-
-bcrypt / bcryptjs
-
-Password and OTP hashing
-
-AJV
-
-Request validation
-
-ajv-formats
-
-Additional validation formats
-
-Nodemailer
-
-Email delivery
-
-Fast2SMS
-
-SMS / OTP delivery
-
-Axios
-
-Inter-service HTTP communication
-
-Geoapify
-
-Map/location integration
-
-Morgan
-
-HTTP request logging
-
-dotenv
-
-Environment variable management
-
-Project Structure
-
-A typical structure of the service is:
-
-user-service/
-│
-├── config/
-│   └── db.js
-│
-├── controllers/
-│   ├── authController.js
-│   ├── vehicleController.js
-│   ├── policyController.js
-│   └── rescueController.js
-│
-├── middleware/
-│   ├── authMiddleware.js
-│   ├── apiKeyMiddleware.js
-│   ├── validateDto.js
-│   └── errorHandler.js
-│
-├── models/
-│   ├── User.js
-│   ├── Otp.js
-│   ├── Vehicle.js
-│   ├── PolicyPlan.js
-│   ├── Policy.js
-│   └── RescueTicket.js
-│
-├── routes/
-│   ├── authRoutes.js
-│   ├── vehicleRoutes.js
-│   ├── policyRoutes.js
-│   └── rescueRoutes.js
-│
-├── services/
-│
-├── utils/
-│
-├── seeders/
-│   └── policyPlanSeeder.js
-│
-├── .env.development
-├── .env.staging
-├── .env.production
+# Roadside Assistance — User Service
+
+A Node.js and Express backend service for the customer side of a Roadside Assistance platform.
+
+The service handles user authentication, phone and email verification, vehicle management, roadside assistance policies, rescue requests, location data, and communication with other RSA microservices.
+
+## Features
+
+- User registration and login
+- JWT access token and refresh token authentication
+- Phone OTP verification
+- Email verification
+- Forgot/reset password support
+- API key protection using `x-api-key`
+- Vehicle registration and management
+- Policy plan listing and policy purchase
+- Rescue ticket creation and tracking
+- Rescue ticket status lifecycle
+- Geoapify map integration
+- SMS notifications using Fast2SMS
+- Email notifications using Nodemailer
+- AJV request validation
+- Centralized error handling
+- MongoDB persistence with Mongoose
+
+## Rescue Ticket Flow
+
+```text
+CREATED → ASSIGNED → IN_PROGRESS → COMPLETED
+```
+
+A user creates a rescue request with their vehicle, problem description, and location.  
+The ticket is then handled by the Employee Service until the rescue is completed.
+
+## Tech Stack
+
+- Node.js
+- Express.js
+- MongoDB Atlas
+- Mongoose
+- JSON Web Tokens
+- bcryptjs
+- AJV
+- ajv-formats
+- Nodemailer
+- Fast2SMS
+- Geoapify
+- Axios
+- Morgan
+- dotenv
+
+## Project Structure
+
+```text
+Roadside-Assistance/
 ├── app.js
-└── package.json
+├── config/
+├── controllers/
+├── middleware/
+├── models/
+├── resources/
+├── routes/
+├── schema/
+│   └── request-schema/
+├── seeders/
+├── services/
+├── utils/
+├── package.json
+└── README.md
+```
 
-The exact folder names may vary depending on the current repository structure.
+## Environment Variables
 
-Environment Configuration
+The project supports environment-based configuration.
 
-The project supports multiple environments using:
+Create the required environment file in the project root.
 
-.env.development
-.env.staging
-.env.production
-
-The active environment can be selected using:
-
-APP_ENV=development
-
-Example environment variables:
-
+```env
 PORT=5004
-
 APP_ENV=development
 
 MONGO_URI=your_mongodb_connection_string
@@ -305,306 +84,125 @@ MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_access_token_secret
 JWT_REFRESH_SECRET=your_refresh_token_secret
 
-API_KEY=your_internal_api_key
+API_KEY=your_private_api_key
 
 EMAIL_USER=your_email
-EMAIL_PASSWORD=your_email_password
+EMAIL_PASS=your_email_app_password
 
 FAST2SMS_API_KEY=your_fast2sms_api_key
 
 GEOAPIFY_API_KEY=your_geoapify_api_key
+```
 
-Do not commit real credentials or .env files to Git.
+Keep environment files and real credentials out of Git.
 
-Installation
+## Installation
 
 Clone the repository:
 
-git clone <your-user-service-repository-url>
-cd <repository-folder>
+```bash
+git clone https://github.com/suhailraza95/Roadside-Assistance.git
+cd Roadside-Assistance
+```
 
 Install dependencies:
 
+```bash
 npm install
+```
 
-Create the required environment file:
+Add the required environment variables and start the service:
 
-touch .env.development
-
-Add the required environment variables.
-
-Start the application:
-
+```bash
 npm start
+```
 
-For development, if a development script is configured:
+The User Service runs on:
 
-npm run dev
-
-The service runs by default on:
-
+```text
 http://localhost:5004
+```
 
-API Security
+## Authentication
 
-Protected endpoints use multiple security layers.
+Protected routes use JWT authentication.
 
-API Key
-
-Requests to protected user routes can require:
-
-x-api-key: YOUR_API_KEY
-
-JWT Authentication
-
-Protected endpoints require:
-
+```http
 Authorization: Bearer <access_token>
-
-The authentication middleware:
-
-Reads the Bearer token.
-
-Verifies the JWT.
-
-Finds the authenticated user.
-
-Rejects invalid or deleted users.
-
-Adds the user information to the request.
-
-Request Validation
-
-Incoming API requests are validated using AJV.
-
-Validation is handled before the request reaches the main controller logic.
-
-Typical flow:
-
-Client Request
-      ↓
-API Key Middleware
-      ↓
-Authentication Middleware
-      ↓
-AJV Validation Middleware
-      ↓
-Controller
-      ↓
-Database / External Service
-      ↓
-Response
-
-Error Handling
-
-The service uses centralized Express error handling.
-
-Instead of repeating error responses inside every controller, errors are passed to the centralized error middleware.
-
-Example error categories include:
-
-400 Bad Request
-
-401 Unauthorized
-
-403 Forbidden
-
-404 Not Found
-
-409 Conflict
-
-500 Internal Server Error
-
-This keeps API responses consistent across the application.
-
-Main Data Models
-
-User
-
-Important fields include:
-
-fullName
-email
-phone
-password
-role
-isEmailVerified
-isPhoneVerified
-consents
-isDeleted
-isUserDetailCompleted
-refreshToken
-
-Vehicle
-
-userId
-vehicleNumber
-vehicleType
-brand
-model
-fuelType
-
-PolicyPlan
-
-planName
-providerName
-vehicleType
-price
-coverageAmount
-durationInMonths
-features
-isActive
-
-Policy
-
-userId
-vehicleId
-policyNumber
-providerName
-planName
-price
-coverageAmount
-startDate
-expiryDate
-status
-
-RescueTicket
-
-ticketId
-userId
-vehicleId
-problemDescription
-latitude
-longitude
-locationText
-status
-assignedEmployeeId
-assignedEmployeeName
-assignedEmployeePhone
-
-Example Rescue Flow
-
-User logs in
-      ↓
-JWT access token generated
-      ↓
-User selects registered vehicle
-      ↓
-User sends problem + location
-      ↓
-User Service creates rescue ticket
-      ↓
-Status = CREATED
-      ↓
-Employee Service retrieves CREATED ticket
-      ↓
-Customer-care employee assigns rescue employee
-      ↓
-Status = ASSIGNED
-      ↓
-Rescue employee starts job
-      ↓
-Status = IN_PROGRESS
-      ↓
-Rescue completed
-      ↓
-Status = COMPLETED
-
-Microservice Communication
-
-The User Service works as part of the RSA microservice architecture.
-
-                    ┌─────────────────┐
-                    │  Admin Service  │
-                    └────────┬────────┘
-                             │
-                             │ Creates employees
-                             ▼
-┌─────────────────┐    REST APIs    ┌──────────────────┐
-│   User Service  │ ◄──────────────► │ Employee Service │
-│     :5004       │                  │      :5006       │
-└─────────────────┘                  └──────────────────┘
-        │
-        ▼
-   MongoDB Atlas
-
-The Employee Service can communicate with the User Service for rescue-ticket operations and assignment workflows.
-
-Development Notes
-
-Some issues solved while developing the service included:
-
-Fixing AJV validator compilation problems
-
-Handling missing JWT Authorization headers
-
-Handling DND-restricted SMS delivery
-
-Fixing ObjectId casting issues
-
-Adding authentication middleware to protected routes
-
-Seeding policy plans when policy results were empty
-
-Implementing centralized error handling
-
-Adding refresh-token based authentication
-
-Future Improvements
-
-Possible future improvements include:
-
-Dockerized deployment
-
-Kubernetes deployment
-
-CI/CD pipeline
-
-Prometheus monitoring
-
-Grafana dashboards
-
-API documentation using Swagger / OpenAPI
-
-Rate limiting
-
-Redis caching
-
-Message queues for asynchronous notifications
-
-Centralized logging
-
-Distributed tracing
-
-Project Purpose
-
-This project was created to practice and demonstrate backend engineering concepts such as:
-
-REST API design
-
-Microservice architecture
-
-Authentication and authorization
-
-Secure OTP handling
-
-MongoDB schema design
-
-Middleware architecture
-
-Request validation
-
-External API integrations
-
-Inter-service communication
-
-Centralized error handling
-
-Real-world rescue workflow implementation
-
-Author
-
-Sheikh Suhail Raza
-
-Backend / DevOps Engineer
-
+```
+
+Routes protected by the API key middleware also require:
+
+```http
+x-api-key: your-api-key
+```
+
+## Main API Modules
+
+| Module | Purpose |
+|---|---|
+| Authentication | Register, verify, login, refresh token, logout and password flows |
+| Vehicle | Add and manage user vehicles |
+| Policy | View policy plans and purchase roadside assistance policies |
+| Rescue | Create and view rescue tickets |
+| User | Manage authenticated user operations |
+
+## Main Data Models
+
+### User
+Stores account, authentication, verification, consent, and refresh-token information.
+
+### Vehicle
+Stores vehicle number, type, brand, model, fuel type, and ownership information.
+
+### Policy
+Stores roadside assistance policy details for a user vehicle.
+
+### Rescue Ticket
+Stores ticket ID, user, vehicle, problem, location, status, and assigned rescue employee information.
+
+## Microservice Flow
+
+```text
+Customer
+   ↓
+User Service
+   ↓
+Rescue Ticket Created
+   ↓
+Employee Service
+   ↓
+Customer Care Assignment
+   ↓
+Rescue Employee
+   ↓
+Ticket Completed
+```
+
+The Employee Service communicates with the User Service through REST APIs to retrieve and update rescue ticket information.
+
+## Security
+
+- Passwords are hashed before storage
+- OTP values are stored securely
+- JWT authentication protects private routes
+- API-key protected routes require `x-api-key`
+- Request bodies are validated using AJV
+- Secrets are stored in environment variables
+- Errors are handled through centralized middleware
+
+## Notes
+
+- MongoDB Atlas is used as the database.
+- Policy plans must be seeded before users can view available plans.
+- Fast2SMS is used for SMS and OTP functionality.
+- Geoapify is used for location and map functionality.
+- Do not commit `.env` files, tokens, API keys, or database credentials.
+
+## DevOps Roadmap
+
+- Docker
+- Kubernetes
+- CI/CD
+- Prometheus
+- Grafana
